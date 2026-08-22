@@ -1,15 +1,19 @@
 # crap4cpp
 
-CRAP metric for **C++** projects.
+`crap4cpp` calculates function-level CRAP scores for C++ source with a Tree-sitter syntax tree and executable-line coverage. Missing coverage is an error by default.
 
-Install:
 ```bash
-python -m pip install git+https://github.com/lukasa1993/crap4cpp.git
+pipx install git+https://github.com/lukasa1993/crap4cpp.git
+crap4cpp --fail-over 6
 ```
 
-Use LCOV output from GCC/gcov/lcov or Clang/LLVM:
-```bash
-crap4cpp --no-test --coverage target/coverage/lcov.info --fail-over 6
-```
+Supported coverage inputs: LCOV, Cobertura XML, coverage.py JSON, Istanbul JSON, and LLVM export JSON. Use `--no-test` to analyze an existing report. Use `--allow-missing-coverage` only for exploratory work.
 
-Formula: `CRAP = CC² × (1 - coverage)³ + CC`.
+Exit status: `0` pass, `1` configuration/execution/coverage error, `2` quality limit failure.
+
+## Development
+
+```bash
+python -m pip install -e . pytest
+pytest -q
+```

@@ -1,3 +1,9 @@
 # crap4cpp
 
-Use `crap4cpp` as the C++ crap metric tool in SwarmForge. Run `crap4cpp --help` before first use.
+Use `crap4cpp` for CRAP verification of C++ projects.
+
+1. Run `crap4cpp --help` before first use.
+2. Use the project test/build commands that create current coverage or execute the full unit suite.
+3. Run the gate with `--fail-over 6`.
+4. Treat exit `1` as an infrastructure or configuration failure. Do not report it as a quality pass.
+5. Treat exit `2` as a quality-gate failure.
