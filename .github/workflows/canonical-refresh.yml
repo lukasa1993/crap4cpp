@@ -31,7 +31,7 @@ jobs:
           curl --fail --location --retry 3 "$base/_quality_tool_generator_data_3.py" -o /tmp/quality-tool-generator/_quality_tool_generator_data_3.py
           python /tmp/quality-tool-generator/quality_tool_generator_logical_fix.py --repo "${GITHUB_REPOSITORY#*/}" --output /tmp/generated-quality-tool
           rm -rf src tests test
-          rm -f .gitignore LICENSE README.md SKILL.md pyproject.toml package.json package-lock.json tsconfig.json
+          rm -f .gitignore LICENSE README.md SKILL.md pyproject.toml package.json package-lock.json tsconfig.json canonical-ci.yml
           mkdir -p .github/workflows
           find .github/workflows -type f ! -name canonical-refresh.yml ! -name ci.yml -delete
           cp /tmp/generated-quality-tool/.gitignore .
@@ -41,7 +41,7 @@ jobs:
           cp /tmp/generated-quality-tool/pyproject.toml .
           cp -R /tmp/generated-quality-tool/src .
           cp -R /tmp/generated-quality-tool/tests .
-          cp /tmp/generated-quality-tool/.github/workflows/ci.yml .github/workflows/ci.yml
+          cp /tmp/generated-quality-tool/.github/workflows/ci.yml canonical-ci.yml
       - name: Build and verify the exact generated tree
         run: |
           set -euo pipefail
