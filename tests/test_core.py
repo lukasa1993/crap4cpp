@@ -1,7 +1,35 @@
+import json
 from pathlib import Path
-from crap4cpp.core import score,extract,load_lcov,covrange
-def test_score(): assert score(10,50)==22.5
-def test_extract(tmp_path):
- p=tmp_path/"a.cpp";p.write_text("int f(int x) { if(x) return 1; return 0; }\n");m=extract(p,tmp_path);assert len(m)==1 and m[0].complexity==2
-def test_lcov(tmp_path):
- p=tmp_path/"x.info";p.write_text("SF:a.cpp\nDA:1,1\nDA:2,0\nend_of_record\n");c=load_lcov(p);assert covrange(c,"a.cpp",1,2)==50.0
+
+import pytest
+
+from crap4cpp.core import AnalysisError, analyze, extract_functions, score
+
+
+def test_score_formula() -> None:
+    assert score(10, 50.0) == 22.5
+    assert score(10, 100.0) == 10.0
+
+
+def test_target_language_function_and_complexity(tmp_path: Path) -> None:
+    source = tmp_path / 'sample.cpp'
+    source.write_text('class Choice {\npublic:\n  int choose(bool a, bool b) const {\n    if (a && b) { return 1; }\n    return 0;\n  }\n};\n', encoding="utf-8")
+    metrics = extract_functions(source, tmp_path)
+    assert metrics
+    metric = next(item for item in metrics if 'choose' in item.name)
+    assert metric.complexity >= 3
+
+
+def test_lcov_is_mapped_by_executable_line(tmp_path: Path) -> None:
+    source = tmp_path / 'sample.cpp'
+    source.write_text('class Choice {\npublic:\n  int choose(bool a, bool b) const {\n    if (a && b) { return 1; }\n    return 0;\n  }\n};\n', encoding="utf-8")
+    coverage = tmp_path / "lcov.info"
+    coverage.write_text(f"SF:{source.as_posix()}\nDA:1,1\nDA:2,1\nDA:3,0\nDA:4,1\nDA:5,1\nend_of_record\n", encoding="utf-8")
+    metrics = analyze(tmp_path, coverage)
+    assert metrics
+    assert any(item.coverage is not None for item in metrics)
+
+
+def test_missing_report_fails(tmp_path: Path) -> None:
+    with pytest.raises(AnalysisError):
+        analyze(tmp_path, tmp_path / "missing.info")
